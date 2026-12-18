@@ -1,21 +1,9 @@
 package com.patelpaancenter.app;
-
-import android.app.Activity;
-import android.os.Bundle;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
-
-public class MainActivity extends Activity {
-    @Override public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        WebView web = new WebView(this);
-        WebSettings settings = web.getSettings();
-        settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(true);
-        settings.setAllowFileAccess(true);
-        web.setBackgroundColor(0xFFF4F6F1);
-        setContentView(web);
-        web.loadUrl("file:///android_asset/index.html");
-    }
-    @Override public void onBackPressed() { super.onBackPressed(); }
-}
+import android.app.Activity;import android.os.Bundle;import android.print.PrintManager;import android.print.PrintAttributes;import android.webkit.WebSettings;import android.webkit.WebView;import android.webkit.WebViewClient;import android.webkit.JavascriptInterface;import android.content.Intent;import android.net.Uri;import android.widget.Toast;
+public class MainActivity extends Activity{
+ private WebView web;
+ @Override public void onCreate(Bundle b){super.onCreate(b);web=new WebView(this);WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(true);web.addJavascriptInterface(new Bridge(),"Android");web.setWebViewClient(new WebViewClient(){@Override public boolean shouldOverrideUrlLoading(WebView v,String url){if(url.startsWith("https://wa.me/")){try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));}catch(Exception e){Toast.makeText(MainActivity.this,"WhatsApp ઉપલબ્ધ નથી",Toast.LENGTH_LONG).show();}return true;}return false;}});web.setBackgroundColor(0xFFF4F6F1);setContentView(web);web.loadUrl("file:///android_asset/index.html");}
+ private class Bridge{
+ @JavascriptInterface public void openWhatsApp(String phone,String message){runOnUiThread(()->{String n=phone.replaceAll("[^0-9]","");if(n.length()==10)n="91"+n;try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://wa.me/"+n+"?text="+Uri.encode(message))));}catch(Exception e){Toast.makeText(MainActivity.this,"WhatsApp ખોલી શકાયું નથી",Toast.LENGTH_LONG).show();}});}
+ @JavascriptInterface public void printReport(String html){runOnUiThread(()->{WebView p=new WebView(MainActivity.this);p.setWebViewClient(new WebViewClient(){@Override public void onPageFinished(WebView v,String u){PrintManager m=(PrintManager)getSystemService(PRINT_SERVICE);m.print("PATEL-PAAN-CENTER-Report",v.createPrintDocumentAdapter("PATEL PAAN CENTER Report"),new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).build());}});p.loadDataWithBaseURL(null,html,"text/HTML","UTF-8",null);});}}
+ @Override public void onBackPressed(){if(web!=null&&web.canGoBack())web.goBack();else super.onBackPressed();}}
